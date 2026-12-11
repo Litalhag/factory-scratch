@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const app = express();
 app.use(express.json());
 
-const links = new Map(); // code -> { url, createdAt }
+const links = new Map(); // code -> { url, createdAt, expires_at (ISO UTC, or null for no expiry) }
 
 app.post("/links", (req, res) => {
   const { url } = req.body;
@@ -16,7 +16,12 @@ app.post("/links", (req, res) => {
     }
   }
   const code = crypto.randomBytes(4).toString("hex");
-  links.set(code, { url, createdAt: new Date().toISOString() });
+  const now = Date.now();
+  const createdAt = new Date(now).toISOString();
+  const expires_at = Object.hasOwn(req.body, "ttl_days")
+    ? new Date(now + req.body.ttl_days * 86_400_000).toISOString()
+    : null;
+  links.set(code, { url, createdAt, expires_at });
   res.status(201).json({ code, url });
 });
 
