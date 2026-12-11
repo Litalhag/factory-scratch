@@ -21,4 +21,8 @@ app.get("/:code", (req, res) => {
 });
 
 const PORT = process.env.PORT || 3200;
-app.listen(PORT, () => console.log(`snipshort listening on ${PORT}`));
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`snipshort listening on ${PORT}`));
+}
+
+module.exports = app;
