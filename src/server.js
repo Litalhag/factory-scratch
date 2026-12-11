@@ -9,6 +9,12 @@ const links = new Map(); // code -> { url, createdAt }
 app.post("/links", (req, res) => {
   const { url } = req.body;
   if (!url) return res.status(400).json({ error: "url is required" });
+  if (Object.hasOwn(req.body, "ttl_days")) {
+    const ttl = req.body.ttl_days;
+    if (!Number.isInteger(ttl) || ttl < 1 || ttl > 365) {
+      return res.status(400).json({ error: "ttl_days must be a whole number from 1 to 365" });
+    }
+  }
   const code = crypto.randomBytes(4).toString("hex");
   links.set(code, { url, createdAt: new Date().toISOString() });
   res.status(201).json({ code, url });

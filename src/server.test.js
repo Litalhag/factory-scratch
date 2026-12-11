@@ -46,3 +46,26 @@ test("visiting an unknown code returns 404", async () => {
   const res = await visit("nope");
   assert.equal(res.status, 404);
 });
+
+// Sent as raw JSON so that 30.0 reaches the server as written.
+const createWithTtl = (ttl) =>
+  fetch(`${base}/links`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: `{"url":"https://example.com","ttl_days":${ttl}}`,
+  });
+
+for (const ttl of ["1", "365", "30.0"]) {
+  test(`accepts ttl_days ${ttl}`, async () => {
+    const res = await createWithTtl(ttl);
+    assert.equal(res.status, 201);
+  });
+}
+
+for (const ttl of ["0", "-1", "1.5", "366", '"30"', "true", "[]", "{}", "null"]) {
+  test(`rejects ttl_days ${ttl}`, async () => {
+    const res = await createWithTtl(ttl);
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "ttl_days must be a whole number from 1 to 365" });
+  });
+}
