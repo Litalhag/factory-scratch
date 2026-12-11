@@ -1,4 +1,4 @@
-const { test, before, after } = require("node:test");
+const { test, before, after, mock } = require("node:test");
 const assert = require("node:assert/strict");
 const app = require("./server");
 
@@ -69,3 +69,39 @@ for (const ttl of ["0", "-1", "1.5", "366", '"30"', "true", "[]", "{}", "null"])
     assert.deepEqual(await res.json(), { error: "ttl_days must be a whole number from 1 to 365" });
   });
 }
+
+const CREATED = Date.parse("2026-12-11T10:00:00.000Z");
+const EXPIRES = Date.parse("2026-12-12T10:00:00.000Z");
+
+// Creates a link with the clock frozen at CREATED; the test then moves the clock.
+const createAtMockedTime = async (t, body) => {
+  mock.timers.enable({ apis: ["Date"], now: CREATED });
+  t.after(() => mock.timers.reset());
+  return (await (await create(body)).json()).code;
+};
+
+test("a ttl_days 1 link redirects until the last millisecond", async (t) => {
+  const code = await createAtMockedTime(t, { url: "https://example.com", ttl_days: 1 });
+  mock.timers.setTime(EXPIRES - 1);
+  const res = await visit(code);
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get("location"), "https://example.com");
+});
+
+test("a ttl_days 1 link returns 410 from the expiry instant on", async (t) => {
+  const code = await createAtMockedTime(t, { url: "https://example.com", ttl_days: 1 });
+  for (const now of [EXPIRES, EXPIRES + 1, Date.parse("2030-01-01T00:00:00.000Z")]) {
+    mock.timers.setTime(now);
+    const res = await visit(code);
+    assert.equal(res.status, 410);
+    assert.equal(res.headers.get("location"), null);
+    assert.equal(await res.text(), "Gone");
+  }
+});
+
+test("a link without ttl_days still redirects years later", async (t) => {
+  const code = await createAtMockedTime(t, { url: "https://example.com" });
+  mock.timers.setTime(Date.parse("2036-12-11T10:00:00.000Z"));
+  const res = await visit(code);
+  assert.equal(res.status, 302);
+});

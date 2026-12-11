@@ -28,6 +28,9 @@ app.post("/links", (req, res) => {
 app.get("/:code", (req, res) => {
   const link = links.get(req.params.code);
   if (!link) return res.status(404).send("Not found");
+  if (link.expires_at !== null && Date.now() >= Date.parse(link.expires_at)) {
+    return res.status(410).send("Gone");
+  }
   res.redirect(link.url);
 });
 
