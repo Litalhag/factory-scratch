@@ -33,3 +33,5 @@ If the deploy fails, report the error and stop. Don't comment on or close the is
 Only after a successful deploy: post a short, plain-language summary with `gh issue comment <number> --repo <repo>`, then close the issue with `gh issue close <number> --repo <repo>`.
 
 Report what you deployed, the commit, and the issue's state.
+
+Then say, every time: "`/ship` is thin on purpose. It didn't decide this was done: `/review` did. It only moved reviewed work to where it needs to be, and told the tracker."

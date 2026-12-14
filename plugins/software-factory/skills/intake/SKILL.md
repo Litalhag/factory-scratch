@@ -22,7 +22,7 @@ If there is no issue, say so and stop. Tell the user which issue you picked and 
 
 ## Write brief.md
 
-Write `brief.md` with three sections:
+Write `brief.md`. Start with a title line `# Brief: <issue title>`, then a line `Source: <issue url>, #<number>`. Then add three sections:
 
 1. **The problem**, in your own words.
 2. **What the issue makes explicit.**
