@@ -1,5 +1,7 @@
 # Brief: Add link expiry to snipshort (issue #1)
 
+Source: https://github.com/Litalhag/factory-scratch/issues/1, #1
+
 ## The problem
 
 snipshort shortens URLs and keeps every short link forever. Some links should only work for a limited time, so whoever creates a link needs a way to give it a lifetime, and the link has to stop redirecting once that lifetime is over.

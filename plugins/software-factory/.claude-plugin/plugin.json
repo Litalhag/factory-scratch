@@ -1,5 +1,6 @@
 {
   "name": "software-factory",
-  "description": "A software factory built one skill at a time.",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "description": "A seven-skill pipeline (wire, intake, decide, plan, build, review, ship) that turns one GitHub issue into a planned, reviewed and shipped change. Built while following the Professional Vibe Coding in Claude workshop.",
+  "keywords": ["pipeline", "planning", "review", "workflow"]
 }

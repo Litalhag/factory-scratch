@@ -25,6 +25,8 @@ Verify access with `gh repo view <repo>`. If it fails, stop and write nothing.
 
 ## Write the config
 
+If `.factory/config.json` already exists, show the user its current `repo` and ask whether to overwrite it. Don't replace an existing wiring silently.
+
 Write `.factory/config.json`:
 
 ```json
